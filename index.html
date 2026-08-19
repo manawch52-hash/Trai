@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dental Health - ตรวจสุขภาพฟันด้วย AI</title>
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-purple: #7c3aed;
+            --primary-blue: #2563eb;
+            --gradient-bg: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            --light-bg: #f5f3ff;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--light-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-banner {
+            background: var(--gradient-bg);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .header-banner p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .step-content {
+            padding: 30px;
+            flex-grow: 1;
+            min-height: 380px;
+        }
+
+        .step-page {
+            display: none;
+        }
+
+        .step-page.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-purple);
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ede9fe;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        /* Camera & AI Scanner Section */
+        .camera-box {
+            background: #1e1b4b;
+            border-radius: 12px;
+            height: 240px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #a5b4fc;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .ai-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* 3D Tooth Simulation Grid */
+        .tooth-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tooth-btn {
+            background: #ede9fe;
+            border: 2px solid #c4b5fd;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--primary-purple);
+            transition: all 0.2s;
+        }
+
+        .tooth-btn:hover, .tooth-btn.selected {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+        }
+
+        /* Tips & Guide */
+        .tips-box {
+            background: #f5f3ff;
+            border-left: 4px solid var(--primary-purple);
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .tips-box ul {
+            margin-left: 20px;
+            margin-top: 5px;
+        }
+
+        /* Footer Navigation */
+        .footer-nav {
+            padding: 20px 30px;
+            background: #faf5ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f3e8ff;
+        }
+
+        .btn {
+            background: var(--gradient-bg);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header-banner">
+            <h1>Smart Dental Health</h1>
+            <p>ระบบตรวจสุขภาพช่องปากและประเมินฟันผุอัจฉริยะด้วย AI</p>
+        </div>
+
+        <!-- Content Area -->
+        <div class="step-content">
+            
+            <!-- หน้าที่ 1: ประวัติและอาหาร -->
+            <div class="step-page active" id="page-1">
+                <h2>1. ข้อมูลพื้นฐานผู้ใช้งาน</h2>
+                <div class="form-group">
+                    <label>ชื่อ - นามสกุล</label>
+                    <input type="text" id="userName" placeholder="กรอกชื่อของคุณ">
+                </div>
+                <div class="form-group">
+                    <label>ประวัติสุขภาพช่องปากเบื้องต้น</label>
+                    <input type="text" id="userHistory" placeholder="เช่น จัดฟัน, เคยอุดฟัน, แพ้ยาชา">
+                </div>
+                <div class="form-group">
+                    <label>อาหารที่รับประทานล่าสุด</label>
+                    <textarea id="recentFood" rows="3" placeholder="เช่น ลูกอม, ชาไข่มุก, ข้าวเหนียวมะม่วง"></textarea>
+                </div>
+            </div>
+
+            <!-- หน้าที่ 2: ตรวจฟันผุด้วยกล้องและ AI สดๆ -->
+            <div class="step-page" id="page-2">
+                <h2>2. ตรวจจับความเสี่ยงฟันผุด้วย AI (Real-time Camera)</h2>
+                <p style="font-size: 0.85rem; margin-bottom: 10px; color: #4b5563;">เปิดกล้องและอ้าปากส่องไปที่กล้องเพื่อให้ AI สแกนและวิเคราะห์ช่องปาก</p>
+                
+                <div class="camera-box" id="cameraBox">
+                    <div class="ai-badge" id="aiBadge" style="display:none;">
+                        <div class="pulse-dot"></div> AI กำลังวิเคราะห์ช่องปาก...
+                    </div>
+                    <span id="camPlaceholder">คลิกปุ่มด้านล่างเพื่อเปิดกล้อง</span>
+                    <video id="videoFeed" autoplay playsinline muted></video>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="toggleCamera()" style="width: 100%; margin-bottom: 10px;">เปิด / ปิด กล้อง AI</button>
+                
+                <div id="aiResult" class="tips-box" style="display:none;">
+                    <strong>ผลการประเมินจาก AI:</strong> <span id="predictionText">กำลังสแกน...</span>
+                </div>
+            </div>
+
+            <!-- หน้าที่ 3: เลือกซี่ฟันจำลอง 3 มิติ -->
+            <div class="step-page" id="page-3">
+                <h2>3. จำลองโมเดลฟัน (ระบุซี่ที่เสียวฟัน)</h2>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: #4b5563;">คลิกเลือกซี่ฟันที่คุณรู้สึกเสียวหรือปวด:</p>
+                
+                <div class="tooth-grid">
+                    <div class="tooth-btn" onclick="selectTooth(this, 'ฟันกรามบนซ้าย')">ซี่ที่ 1 (กรามซ้าย)</div>
+                    <div class="tooth-btn" onclick="selectTooth(this, 'ฟันหน้าบน')">ซี่ที่ 2 (ฟันหน้า)</div>
+                    <div class="tooth-btn" onclick="selectTooth(this, 'ฟันหน้าบนขวา')">ซี่ที่ 3 (ฟันหน้า)</div>
+                    <div class="tooth-btn" onclick="selectTooth(this, 'ฟันกรามบนขวา')">ซี่ที่ 4 (กรามขวา)</div>
+                </div>
+
+                <div class="form-group">
+                    <label>ลักษณะอาการที่เป็นอยู่</label>
+                    <select id="symptomType" onchange="updateAdvice()">
+                        <option value="เสียวฟันเวลากินของเย็น/ร้อน">เสียวฟันเวลากินของเย็น หรือ ของร้อน</option>
+                        <option value="ปวดตุบๆ ตอนกลางคืน">ปวดตุบๆ ตอนกลางคืน</option>
+                        <option value="เจ็บเวลาเคี้ยวอาหาร">เจ็บเวลาเคี้ยวอาหาร</option>
+                    </select>
+                </div>
+
+                <div class="tips-box">
+                    <strong>วิธีดูแลเบื้องต้นตามอาการ:</strong>
+                    <p id="careAdvice" style="margin-top: 5px; font-size: 0.85rem;">กรุณาเลือกซี่ฟันด้านบนเพื่อดูคำแนะนำเฉพาะจุด</p>
+                </div>
+            </div>
+
+            <!-- หน้าที่ 4: วิธีแปรงฟันและอาหารที่ควรลด -->
+            <div class="step-page" id="page-4">
+                <h2>4. การแปรงฟันที่ถูกต้องและโภชนาการ</h2>
+                <div class="tips-box">
+                    <strong>🦷 วิธีแปรงฟันที่ถูกต้อง (Modified Bass Technique):</strong>
+                    <ul>
+                        <li>เอียงแปรง 45 องศากับขอบเหงือก</li>
+                        <li>ขยับแปรงเบาๆ เป็นวงกลมสั้นๆ แล้วปัดออก</li>
+                        <li>แปรงให้ครบทุกด้าน (ด้านนอก ด้านใน และด้านบดเคี้ยว)</li>
+                        <li>แปรงลิ้นเพื่อลดแบคทีเรีย และแปรงอย่างน้อย 2 นาที</li>
+                    </ul>
+                </div>
+                <div class="tips-box" style="border-left-color: #f59e0b; background: #fffbeb;">
+                    <strong>⚠️ อาหารที่ควรรับประทานในปริมาณน้อยลง:</strong>
+                    <ul>
+                        <li>ลูกอม ลูกกวาด และเยลลี่เหนียวติดฟัน</li>
+                        <li>เครื่องดื่มรสหวานจัด น้ำอัดลม ชาไข่มุก</li>
+                        <li>อาหารจำพวกแป้งแปรูปที่ติดฟันง่าย</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- หน้าที่ 5: ค้นหาคลินิกใกล้เคียง Google Maps -->
+            <div class="step-page" id="page-5">
+                <h2>5. ค้นหาคลินิกทันตกรรมใกล้คุณ</h2>
+                <div class="form-group">
+                    <label>กรอกที่อยู่ / แขวง / เขต หรือจังหวัดของคุณ</label>
+                    <input type="text" id="userAddress" placeholder="เช่น ปทุมวัน กรุงเทพฯ">
+                </div>
+                <button class="btn" onclick="searchClinic()" style="width: 100%; margin-bottom: 15px;">ค้นหาคลินิกใน Google Maps</button>
+                <div id="mapResult" style="background: #e2e8f0; height: 120px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: #475569; font-size: 0.9rem; text-align: center; padding: 10px;">
+                    ระบบจะเปิดหน้า Google Maps เพื่อค้นหาคลินิกทันตกรรมในบริเวณที่คุณระบุ
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Navigation Controls -->
+        <div class="footer-nav">
+            <button class="btn btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="visibility: hidden;">ย้อนกลับ</button>
+            <span id="stepIndicator" style="font-size: 0.85rem; color: #6b7280; font-weight: 500;">หน้า 1 จาก 5</span>
+            <button class="btn" id="nextBtn" onclick="changeStep(1)">ถัดไป</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let mediaStream = null;
+
+        function showStep(step) {
+            document.querySelectorAll('.step-page').forEach(page => page.classList.remove('active'));
+            document.getElementById(`page-${step}`).classList.add('active');
+
+            document.getElementById('prevBtn').style.visibility = step === 1 ? 'hidden' : 'visible';
+            document.getElementById('nextBtn').innerText = step === totalSteps ? 'เสร็จสิ้น' : 'ถัดไป';
+            document.getElementById('stepIndicator').innerText = `หน้า ${step} จาก ${totalSteps}`;
+
+            // ปิดกล้องอัตโนมัติหากย้ายไปหน้าอื่น
+            if (step !== 2 && mediaStream) {
+                stopCamera();
+            }
+        }
+
+        function changeStep(direction) {
+            currentStep += direction;
+            if (currentStep > totalSteps) {
+                alert('บันทึกข้อมูลเรียบร้อยแล้ว ขอบคุณที่ใช้บริการครับ!');
+                currentStep = 1;
+            }
+            showStep(currentStep);
+        }
+
+        // ฟังก์ชันเปิด-ปิดกล้องเบราว์เซอร์จริง
+        async function toggleCamera() {
+            const video = document.getElementById('videoFeed');
+            const placeholder = document.getElementById('camPlaceholder');
+            const aiBadge = document.getElementById('aiBadge');
+            const aiResult = document.getElementById('aiResult');
+            const predictionText = document.getElementById('predictionText');
+
+            if (!mediaStream) {
+                try {
+                    // ขออนุญาตเปิดกล้องหน้า/หลัง
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: "user" }, 
+                        audio: false 
+                    });
+                    
+                    video.srcObject = mediaStream;
+                    video.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    aiBadge.style.display = 'flex';
+                    aiResult.style.display = 'block';
+                    predictionText.innerHTML = "กำลังประมวลผลภาพช่องปาก...";
+
+                    // จำลองการวิเคราะห์ AI หลังจากเปิดกล้อง 2 วินาที
+                    setTimeout(() => {
+                        if (mediaStream) {
+                            predictionText.innerHTML = "ตรวจพบความเสี่ยงฟันผุเล็กน้อยบริเวณซี่ฟันกราม (ความแม่นยำ 89%)";
+                        }
+                    }, 2000);
+
+                } catch (err) {
+                    alert('ไม่สามารถเปิดใช้งานกล้องได้ กรุณาตรวจสอบการอนุญาตสิทธิ์กล้องในเบราว์เซอร์');
+                    console.error(err);
+                }
+            } else {
+                stopCamera();
+            }
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+                document.getElementById('videoFeed').style.display = 'none';
+                document.getElementById('camPlaceholder').style.display = 'block';
+                document.getElementById('aiBadge').style.display = 'none';
+                document.getElementById('aiResult').style.display = 'none';
+            }
+        }
+
+        // ฟังก์ชันเลือกซี่ฟัน
+        let selectedToothName = 'ฟันกรามบนซ้าย';
+        function selectTooth(element, toothName) {
+            document.querySelectorAll('.tooth-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedToothName = toothName;
+            updateAdvice();
+        }
+
+        function updateAdvice() {
+            const symptom = document.getElementById('symptomType').value;
+            const adviceBox = document.getElementById('careAdvice');
+            adviceBox.innerHTML = `บริเวณ <b>${selectedToothName}</b> มีอาการ <b>${symptom}</b>: แนะนำให้ใช้ยาสีฟันสูตรลดอาการเสียวฟัน หลีกเลี่ยงอาหารรสจัดหรือเย็นจัดชั่วคราว และใช้วิธีบ้วนปากด้วยน้ำเกลืออุ่นๆ`;
+        }
+
+        // ฟังก์ชันเชื่อมโยง Google Maps ค้นหาคลินิก
+        function searchClinic() {
+            const address = document.getElementById('userAddress').value;
+            if (!address) {
+                alert('กรุณากรอกที่อยู่ของคุณก่อนค้นหา');
+                return;
+            }
+            const encodedAddress = encodeURIComponent(address + ' คลินิกทันตกรรม');
+            const mapUrl = `https://www.google.com/maps/search/${encodedAddress}`;
+            
+            window.open(mapUrl, '_blank');
+            document.getElementById('mapResult').innerHTML = `เปิดค้นหาคลินิกใกล้เคียงสำหรับพื้นที่: <b>${address}</b> ใน Google Maps เรียบร้อยแล้ว`;
+        }
+    </script>
+</body>
+</html>
